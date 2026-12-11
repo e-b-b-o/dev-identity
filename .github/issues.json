@@ -1,0 +1,1284 @@
+[
+  {
+    "id": "T01",
+    "title": "Review and approve product vision",
+    "phase": "Phase 0: Agreement and repository foundation",
+    "labels": ["phase-0", "docs", "priority:high"],
+    "priority": "P0",
+    "estimate": "S",
+    "depends_on": [],
+    "docs": ["PROJECT-VISION.md", "README.md"],
+    "summary": "Both partners review `PROJECT-VISION.md` to align on V1 product scope, core promise, user journey, non-goals, and success criteria before any code or repo setup begins.",
+    "acceptance_criteria": [
+      "Both partners have read `PROJECT-VISION.md` end-to-end.",
+      "V1 included and excluded scope (Section 9) is mutually agreed.",
+      "Any scope adjustments are committed/recorded in `PROJECT-VISION.md`."
+    ],
+    "test_expectations": [
+      "Sign-off comment from both partners on the issue."
+    ]
+  },
+  {
+    "id": "T02",
+    "title": "Review and approve technical agreement",
+    "phase": "Phase 0: Agreement and repository foundation",
+    "labels": ["phase-0", "docs", "priority:high"],
+    "priority": "P0",
+    "estimate": "S",
+    "depends_on": ["T01"],
+    "docs": ["TECHNICAL-AGREEMENT.md"],
+    "summary": "Review and approve `TECHNICAL-AGREEMENT.md` covering stack (React/Vite, Express, Zod, pnpm monorepo), security rules, GitHub/Gemini constraints, testing, and PR workflow.",
+    "acceptance_criteria": [
+      "Both partners have read `TECHNICAL-AGREEMENT.md`.",
+      "Monorepo layout, branch naming, PR review rules, and Definition of Done are agreed.",
+      "Any technical changes are documented in `TECHNICAL-AGREEMENT.md`."
+    ],
+    "test_expectations": [
+      "Sign-off comment from both partners on the issue."
+    ]
+  },
+  {
+    "id": "T03",
+    "title": "Review and approve API contract, including insufficient-data protocol choice",
+    "phase": "Phase 0: Agreement and repository foundation",
+    "labels": ["phase-0", "docs", "contracts", "priority:high"],
+    "priority": "P0",
+    "estimate": "S",
+    "depends_on": ["T01", "T02"],
+    "docs": ["API-CONTRACT.md", "README.md"],
+    "summary": "Review `API-CONTRACT.md` and resolve the required decision in Section 5 (Option A pre-confirmation vs Option B explicit continuation endpoint) for insufficient-data handling.",
+    "acceptance_criteria": [
+      "Both partners agree on `API-CONTRACT.md` endpoints, SSE event schemas, and error codes.",
+      "Insufficient-data protocol (Option A or Option B in Section 5) is explicitly chosen.",
+      "`API-CONTRACT.md` and `TECHNICAL-AGREEMENT.md` are updated to reflect the chosen option."
+    ],
+    "test_expectations": [
+      "Sign-off comment from both partners recording the chosen Section 5 option."
+    ]
+  },
+  {
+    "id": "T04",
+    "title": "Create GitHub repository and protect main",
+    "phase": "Phase 0: Agreement and repository foundation",
+    "labels": ["phase-0", "infra", "priority:high"],
+    "priority": "P0",
+    "estimate": "S",
+    "depends_on": ["T01"],
+    "docs": ["TECHNICAL-AGREEMENT.md#16-collaboration-and-decision-rules", "TASK-ROADMAP.md#1-how-to-use-this-roadmap"],
+    "summary": "Initialize the GitHub repository, push the baseline planning docs, and configure branch protection on `main` so no direct pushes or unreviewed merges are possible.",
+    "acceptance_criteria": [
+      "GitHub repository exists and both partners have collaborator/admin access.",
+      "Baseline planning markdown files are committed to `main`.",
+      "Branch protection on `main` requires Pull Requests with at least 1 peer approval before merge.",
+      "Direct pushes to `main` are blocked."
+    ],
+    "test_expectations": [
+      "Verify direct push to `main` is rejected and PR approval rule is active."
+    ]
+  },
+  {
+    "id": "T05",
+    "title": "Initialize pnpm workspace and root scripts",
+    "phase": "Phase 0: Agreement and repository foundation",
+    "labels": ["phase-0", "infra", "priority:high"],
+    "priority": "P0",
+    "estimate": "S",
+    "depends_on": ["T04"],
+    "docs": ["TECHNICAL-AGREEMENT.md#3-monorepo-structure"],
+    "summary": "Set up root `package.json`, `pnpm-workspace.yaml`, `.gitignore`, and root workspace scripts (`dev`, `build`, `lint`, `typecheck`, `test`).",
+    "acceptance_criteria": [
+      "`pnpm-workspace.yaml` defines `apps/*` and `packages/*`.",
+      "Root `package.json` includes workspace-wide scripts.",
+      "`.gitignore` excludes `node_modules`, `dist`, `.env*` (except `.env.example`), and logs.",
+      "`pnpm install` succeeds cleanly from repository root."
+    ],
+    "test_expectations": [
+      "Run `pnpm install` and verify workspace resolution."
+    ]
+  },
+  {
+    "id": "T06",
+    "title": "Scaffold React/Vite web app and Express API app",
+    "phase": "Phase 0: Agreement and repository foundation",
+    "labels": ["phase-0", "frontend", "backend", "infra"],
+    "priority": "P0",
+    "estimate": "M",
+    "depends_on": ["T05"],
+    "docs": ["TECHNICAL-AGREEMENT.md#2-agreed-stack", "TECHNICAL-AGREEMENT.md#3-monorepo-structure"],
+    "summary": "Create `apps/web` (React + Vite + TypeScript) and `apps/api` (Express + TypeScript) skeleton packages wired into the pnpm workspace.",
+    "acceptance_criteria": [
+      "`apps/web` builds and starts Vite dev server.",
+      "`apps/api` builds and starts Express server.",
+      "Both apps have `dev`, `build`, `typecheck`, and `test` scripts."
+    ],
+    "test_expectations": [
+      "Both `apps/web` and `apps/api` build and start locally without errors."
+    ]
+  },
+  {
+    "id": "T07",
+    "title": "Create shared packages/contracts package with Zod",
+    "phase": "Phase 0: Agreement and repository foundation",
+    "labels": ["phase-0", "contracts", "infra"],
+    "priority": "P0",
+    "estimate": "S",
+    "depends_on": ["T05"],
+    "docs": ["TECHNICAL-AGREEMENT.md#3-monorepo-structure", "API-CONTRACT.md#8-shared-contracts-package"],
+    "summary": "Create `packages/contracts` with Zod and TypeScript configuration so both `apps/web` and `apps/api` import shared schemas and inferred types from one source of truth.",
+    "acceptance_criteria": [
+      "`packages/contracts` exports TypeScript types and Zod schemas.",
+      "Both `apps/web` and `apps/api` depend on `@devidentity/contracts` (workspace protocol).",
+      "`packages/contracts` builds cleanly and resolves in both apps."
+    ],
+    "test_expectations": [
+      "Build `packages/contracts` and verify import resolution in `apps/web` and `apps/api`."
+    ]
+  },
+  {
+    "id": "T08",
+    "title": "Configure formatting, linting, TypeScript and test tooling",
+    "phase": "Phase 0: Agreement and repository foundation",
+    "labels": ["phase-0", "infra", "testing"],
+    "priority": "P0",
+    "estimate": "M",
+    "depends_on": ["T06", "T07"],
+    "docs": ["TECHNICAL-AGREEMENT.md#13-testing-agreement", "TECHNICAL-AGREEMENT.md#14-quality-gates-and-cicd"],
+    "summary": "Configure shared ESLint, Prettier, strict `tsconfig.base.json`, and Vitest across root, `apps/web`, `apps/api`, and `packages/contracts`.",
+    "acceptance_criteria": [
+      "Root `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test`, and `pnpm build` run across all packages.",
+      "TypeScript strict mode is enabled."
+    ],
+    "test_expectations": [
+      "Run `pnpm lint && pnpm typecheck && pnpm test && pnpm build` from root and confirm exit code 0."
+    ]
+  },
+  {
+    "id": "T09",
+    "title": "Add GitHub Actions PR checks",
+    "phase": "Phase 0: Agreement and repository foundation",
+    "labels": ["phase-0", "infra", "testing"],
+    "priority": "P0",
+    "estimate": "S",
+    "depends_on": ["T08"],
+    "docs": ["TECHNICAL-AGREEMENT.md#14-quality-gates-and-cicd"],
+    "summary": "Add `.github/workflows/ci.yml` to run formatting/lint, type-check, tests, and build on every pull request and push to `main`, and mark it as a required status check.",
+    "acceptance_criteria": [
+      "PR workflow runs `pnpm install`, lint, typecheck, test, and build.",
+      "CI passes on a test PR without requiring live GitHub/Gemini secrets.",
+      "Branch protection requires CI checks to pass before merge."
+    ],
+    "test_expectations": [
+      "Open a PR and verify GitHub Actions executes and passes all steps."
+    ]
+  },
+  {
+    "id": "T10",
+    "title": "Add .env.example, environment validation and README setup guide",
+    "phase": "Phase 0: Agreement and repository foundation",
+    "labels": ["phase-0", "backend", "docs", "security"],
+    "priority": "P0",
+    "estimate": "S",
+    "depends_on": ["T06"],
+    "docs": ["TECHNICAL-AGREEMENT.md#15-environment-variables"],
+    "summary": "Create `.env.example` with safe placeholders, implement fail-fast startup env validation in `apps/api` using Zod, and document local setup in `README.md`.",
+    "acceptance_criteria": [
+      "`.env.example` lists `GITHUB_TOKEN`, `GEMINI_API_KEY`, `GEMINI_MODEL`, `SHARE_TOKEN_SECRET`, `WEB_ORIGIN`, `API_BASE_URL`, `NODE_ENV`, `PORT`, and any `VITE_` public vars.",
+      "`apps/api` validates required env vars on startup and fails fast with a safe message (no secret values logged).",
+      "`README.md` documents local install, env setup, and dev commands."
+    ],
+    "test_expectations": [
+      "Unit tests verify env validator rejects missing/invalid required variables without leaking values."
+    ]
+  },
+  {
+    "id": "T11",
+    "title": "Implement common API error and request ID schemas",
+    "phase": "Phase 1: Shared contract and application foundations",
+    "labels": ["phase-1", "contracts", "backend"],
+    "priority": "P0",
+    "estimate": "S",
+    "depends_on": ["T07", "T03"],
+    "docs": ["API-CONTRACT.md#1-api-conventions", "API-CONTRACT.md#4-error-format"],
+    "summary": "Implement Zod schemas in `packages/contracts` for standard API error responses, request IDs, and the error code catalogue.",
+    "acceptance_criteria": [
+      "Error response schema includes `error.code`, `error.message`, `error.retryable`, and `requestId`.",
+      "All error codes from `API-CONTRACT.md` Section 4 are represented as a typed enum/union.",
+      "Exported from `packages/contracts`."
+    ],
+    "test_expectations": [
+      "Contract unit tests validate valid error payloads and reject malformed ones."
+    ]
+  },
+  {
+    "id": "T12",
+    "title": "Implement analysis request/result/event Zod schemas",
+    "phase": "Phase 1: Shared contract and application foundations",
+    "labels": ["phase-1", "contracts"],
+    "priority": "P0",
+    "estimate": "M",
+    "depends_on": ["T07", "T03"],
+    "docs": ["API-CONTRACT.md#2-input-normalization", "API-CONTRACT.md#3-streaming-response"],
+    "summary": "Implement Zod schemas in `packages/contracts` for `POST /api/v1/analyses` request, SSE events (`analysis.started`, `analysis.progress`, `analysis.completed`, `analysis.insufficient_data`, `analysis.failed`), and full analysis result.",
+    "acceptance_criteria": [
+      "Schemas enforce exact 3 suggestions (1 `best_match` + 2 `close_match`), evidence references, summary stats, and insufficient-data protocol fields per `T03`.",
+      "Discriminated union covers all SSE event types.",
+      "Types are inferred directly from Zod schemas."
+    ],
+    "test_expectations": [
+      "Contract tests verify valid and invalid request, event, and result payloads."
+    ]
+  },
+  {
+    "id": "T13",
+    "title": "Implement share request/result schemas",
+    "phase": "Phase 1: Shared contract and application foundations",
+    "labels": ["phase-1", "contracts"],
+    "priority": "P0",
+    "estimate": "S",
+    "depends_on": ["T07", "T03"],
+    "docs": ["API-CONTRACT.md#6-share-api"],
+    "summary": "Implement Zod schemas in `packages/contracts` for `POST /api/v1/shares` request/response and `GET /api/v1/shares/:token` response.",
+    "acceptance_criteria": [
+      "Schemas cover compact share payload, `expiresAt`, `shareUrl`/`token`, and share error codes.",
+      "Exported from `packages/contracts`."
+    ],
+    "test_expectations": [
+      "Contract unit tests validate share creation and resolution payloads."
+    ]
+  },
+  {
+    "id": "T14",
+    "title": "Create Express app, middleware, CORS, request IDs and error handler",
+    "phase": "Phase 1: Shared contract and application foundations",
+    "labels": ["phase-1", "backend", "security"],
+    "priority": "P0",
+    "estimate": "M",
+    "depends_on": ["T11"],
+    "docs": ["TECHNICAL-AGREEMENT.md#42-backend", "API-CONTRACT.md#1-api-conventions", "API-CONTRACT.md#4-error-format"],
+    "summary": "Set up Express app factory with request ID generation/propagation, strict CORS (`WEB_ORIGIN`), JSON body parsing with size limits, and centralized safe error handler.",
+    "acceptance_criteria": [
+      "Every request gets a unique `requestId` attached to `req`, response header, and error payloads.",
+      "CORS allows only configured `WEB_ORIGIN`.",
+      "Unhandled errors return normalized JSON matching `T11` schema without stack traces or secrets in production."
+    ],
+    "test_expectations": [
+      "API tests verify CORS headers, request ID propagation, and normalized 400/404/500 error responses."
+    ]
+  },
+  {
+    "id": "T15",
+    "title": "Create health endpoint and API smoke test",
+    "phase": "Phase 1: Shared contract and application foundations",
+    "labels": ["phase-1", "backend", "testing"],
+    "priority": "P1",
+    "estimate": "S",
+    "depends_on": ["T14"],
+    "docs": ["API-CONTRACT.md#7-health-endpoint"],
+    "summary": "Implement `GET /api/v1/health` returning service status and non-sensitive metadata, plus an automated API smoke test.",
+    "acceptance_criteria": [
+      "`GET /api/v1/health` returns 200 OK with expected JSON contract.",
+      "Endpoint exposes no secrets or internal environment details."
+    ],
+    "test_expectations": [
+      "Supertest/HTTP smoke test verifies 200 status and response shape."
+    ]
+  },
+  {
+    "id": "T16",
+    "title": "Create React app shell, routing and global layout",
+    "phase": "Phase 1: Shared contract and application foundations",
+    "labels": ["phase-1", "frontend"],
+    "priority": "P0",
+    "estimate": "M",
+    "depends_on": ["T06"],
+    "docs": ["PROJECT-VISION.md#5-v1-user-journey", "TECHNICAL-AGREEMENT.md#41-frontend"],
+    "summary": "Set up React Router (or route structure) for `/` (analysis page) and `/share/:token` (public share page), plus the global header/footer shell.",
+    "acceptance_criteria": [
+      "Routes `/` and `/share/:token` render cleanly.",
+      "Unknown routes show a clean 404 state.",
+      "Global layout supports header actions and main content container."
+    ],
+    "test_expectations": [
+      "Frontend render tests verify route navigation and 404 fallback."
+    ]
+  },
+  {
+    "id": "T17",
+    "title": "Create design tokens and Light Mode/Dark Mode toggle",
+    "phase": "Phase 1: Shared contract and application foundations",
+    "labels": ["phase-1", "frontend"],
+    "priority": "P1",
+    "estimate": "M",
+    "depends_on": ["T16"],
+    "docs": ["PROJECT-VISION.md#8-visual-and-interaction-direction", "TECHNICAL-AGREEMENT.md#11-light-mode-and-dark-mode"],
+    "summary": "Define semantic CSS design tokens (surfaces, text, borders, accents, status colors) and implement a persistent Light Mode / Dark Mode toggle respecting system preference.",
+    "acceptance_criteria": [
+      "All colors use semantic tokens supporting both Light and Dark modes.",
+      "Theme toggle switches appearance immediately and persists preference.",
+      "Contrast meets accessibility standards in both modes."
+    ],
+    "test_expectations": [
+      "Component test verifies theme toggle switches class/attribute and persists choice."
+    ]
+  },
+  {
+    "id": "T18",
+    "title": "Create shared UI primitives and responsive layout foundations",
+    "phase": "Phase 1: Shared contract and application foundations",
+    "labels": ["phase-1", "frontend"],
+    "priority": "P1",
+    "estimate": "M",
+    "depends_on": ["T17"],
+    "docs": ["PROJECT-VISION.md#8-visual-and-interaction-direction"],
+    "summary": "Build reusable accessible UI primitives (Button, Card, Input, Badge, Alert/Banner, Collapsible/Accordion, Spinner/Progress) styled with design tokens.",
+    "acceptance_criteria": [
+      "Primitives support Light/Dark modes, keyboard navigation, and focus-visible states.",
+      "Layout containers are responsive across mobile, tablet, and desktop."
+    ],
+    "test_expectations": [
+      "Unit/component tests verify interactive states and accessibility attributes."
+    ]
+  },
+  {
+    "id": "T19",
+    "title": "Build GitHub username/profile URL normalization utility",
+    "phase": "Phase 2: GitHub profile and repository collection",
+    "labels": ["phase-2", "contracts", "backend", "frontend"],
+    "priority": "P0",
+    "estimate": "S",
+    "depends_on": ["T12"],
+    "docs": ["API-CONTRACT.md#2-input-normalization", "PROJECT-VISION.md#51-enter-a-github-profile"],
+    "summary": "Implement a shared normalization/validation utility in `packages/contracts` (or shared helper) that accepts GitHub usernames, `@username`, and `github.com/<username>` URLs and normalizes to a valid GitHub username.",
+    "acceptance_criteria": [
+      "Handles whitespace, `@` prefix, `http(s)://github.com/<user>`, trailing slashes, and query/hash fragments.",
+      "Rejects invalid characters, reserved paths, and multi-segment repo URLs with clear error.",
+      "Used identically by frontend validation and backend request validation."
+    ],
+    "test_expectations": [
+      "Unit tests cover all valid URL/username formats and invalid edge cases."
+    ]
+  },
+  {
+    "id": "T20",
+    "title": "Build frontend GitHub input and field validation",
+    "phase": "Phase 2: GitHub profile and repository collection",
+    "labels": ["phase-2", "frontend"],
+    "priority": "P0",
+    "estimate": "S",
+    "depends_on": ["T19"],
+    "docs": ["PROJECT-VISION.md#51-enter-a-github-profile", "API-CONTRACT.md#9-frontend-expectations"],
+    "summary": "Create the main GitHub profile input form with inline validation using `T19`, clear helper text, submit button state management, and keyboard submission.",
+    "acceptance_criteria": [
+      "Displays clear inline validation errors before submitting invalid inputs.",
+      "Prevents duplicate submission while an analysis is in progress.",
+      "Accessible label, placeholder, and error announcement (`aria-describedby`/`aria-live`)."
+    ],
+    "test_expectations": [
+      "Component tests verify valid/invalid input feedback and submit disablement."
+    ]
+  },
+  {
+    "id": "T21",
+    "title": "Implement secure GitHub API client with backend token",
+    "phase": "Phase 2: GitHub profile and repository collection",
+    "labels": ["phase-2", "backend", "security"],
+    "priority": "P0",
+    "estimate": "M",
+    "depends_on": ["T10", "T14"],
+    "docs": ["TECHNICAL-AGREEMENT.md#71-credentials"],
+    "summary": "Create a backend-only GitHub REST/GraphQL client configured with `GITHUB_TOKEN`, request timeouts, User-Agent header, and strict secret-redaction safeguards.",
+    "acceptance_criteria": [
+      "`GITHUB_TOKEN` is read only on the backend and never logged or returned.",
+      "Client sets explicit per-request timeout.",
+      "Supports dependency injection/mocking for tests."
+    ],
+    "test_expectations": [
+      "Unit tests verify headers, timeout configuration, and mocked HTTP responses."
+    ]
+  },
+  {
+    "id": "T22",
+    "title": "Retrieve public profile and paginate public repositories",
+    "phase": "Phase 2: GitHub profile and repository collection",
+    "labels": ["phase-2", "backend"],
+    "priority": "P0",
+    "estimate": "M",
+    "depends_on": ["T21"],
+    "docs": ["TECHNICAL-AGREEMENT.md#72-pagination-and-selection", "PROJECT-VISION.md#61-repository-eligibility"],
+    "summary": "Fetch the target user's public GitHub profile and paginate through all owned public repositories (bounded by reasonable pagination/time caps).",
+    "acceptance_criteria": [
+      "Fetches public profile metadata (username, name, bio, public repo count).",
+      "Paginates all public owned repositories instead of stopping at page 1.",
+      "Handles non-existent user (`404`) and empty repository lists cleanly."
+    ],
+    "test_expectations": [
+      "Integration tests with mocked multi-page GitHub responses verify full pagination."
+    ]
+  },
+  {
+    "id": "T23",
+    "title": "Filter forks while retaining archived repositories",
+    "phase": "Phase 2: GitHub profile and repository collection",
+    "labels": ["phase-2", "backend"],
+    "priority": "P0",
+    "estimate": "S",
+    "depends_on": ["T22"],
+    "docs": ["PROJECT-VISION.md#61-repository-eligibility", "TECHNICAL-AGREEMENT.md#72-pagination-and-selection"],
+    "summary": "Filter the fetched repository list to include only owned, non-fork public repositories while explicitly retaining archived repositories.",
+    "acceptance_criteria": [
+      "Forked repositories (`fork === true`) are excluded.",
+      "Archived repositories (`archived === true`, `fork === false`) are retained.",
+      "Counts of total fetched vs eligible repositories are tracked for summary stats."
+    ],
+    "test_expectations": [
+      "Unit tests verify fork exclusion and archived repository retention."
+    ]
+  },
+  {
+    "id": "T24",
+    "title": "Implement repository ranking and maximum-30 selector",
+    "phase": "Phase 2: GitHub profile and repository collection",
+    "labels": ["phase-2", "backend"],
+    "priority": "P0",
+    "estimate": "M",
+    "depends_on": ["T23"],
+    "docs": ["TECHNICAL-AGREEMENT.md#72-pagination-and-selection", "PROJECT-VISION.md#61-repository-eligibility"],
+    "summary": "Implement a deterministic, documented ranking function using multiple signals (recency, substance/size, description/README/topics) to select at most 30 repositories.",
+    "acceptance_criteria": [
+      "Selects at most 30 repositories.",
+      "Does not rely solely on stars, raw commit count, or language bytes.",
+      "Deterministic tie-breaking produces identical output for identical input snapshots.",
+      "Scoring signals and tie-breakers are documented in code."
+    ],
+    "test_expectations": [
+      "Unit tests verify <=30 cap, deterministic ordering, and multi-signal ranking."
+    ]
+  },
+  {
+    "id": "T25",
+    "title": "Implement bounded README, manifest and selected-source inspection",
+    "phase": "Phase 2: GitHub profile and repository collection",
+    "labels": ["phase-2", "backend", "security"],
+    "priority": "P0",
+    "estimate": "L",
+    "depends_on": ["T24"],
+    "docs": ["TECHNICAL-AGREEMENT.md#73-bounded-inspection", "PROJECT-VISION.md#62-repository-inspection"],
+    "summary": "Inspect selected repositories with strict allowlists and byte/count/time caps for READMEs, package/dependency manifests, and representative source files, treating all repo contents as untrusted data.",
+    "acceptance_criteria": [
+      "Enforces explicit limits: max files per repo, max bytes per file, max bytes per repo, max total bytes, max README size, max manifest count, and total inspection time budget.",
+      "Excludes binaries, minified bundles, `node_modules`/vendored dirs, and secret files (`.env`, keys).",
+      "Handles missing READMEs or empty repos gracefully."
+    ],
+    "test_expectations": [
+      "Unit tests verify byte/file/time limits and exclusion of binaries/vendored/secret paths."
+    ]
+  },
+  {
+    "id": "T26",
+    "title": "Add GitHub rate-limit, timeout and upstream error handling",
+    "phase": "Phase 2: GitHub profile and repository collection",
+    "labels": ["phase-2", "backend"],
+    "priority": "P0",
+    "estimate": "M",
+    "depends_on": ["T21", "T25"],
+    "docs": ["TECHNICAL-AGREEMENT.md#74-github-errors", "API-CONTRACT.md#4-error-format"],
+    "summary": "Normalize GitHub HTTP errors (404 user not found, 403/429 rate limits, 5xx upstream errors, timeouts) into stable internal error codes.",
+    "acceptance_criteria": [
+      "Distinguishes user-not-found, rate-limited, timeout, and upstream-unavailable.",
+      "Marks retryable vs non-retryable accurately.",
+      "Never leaks `GITHUB_TOKEN` or raw upstream headers."
+    ],
+    "test_expectations": [
+      "Unit/integration tests simulate 404, 403 rate-limit, 429, 502, and timeout errors."
+    ]
+  },
+  {
+    "id": "T27",
+    "title": "Define evidence data model and provenance references",
+    "phase": "Phase 3: Evidence extraction and quality policy",
+    "labels": ["phase-3", "backend", "contracts"],
+    "priority": "P0",
+    "estimate": "S",
+    "depends_on": ["T12", "T25"],
+    "docs": ["TECHNICAL-AGREEMENT.md#81-deterministic-evidence-first", "PROJECT-VISION.md#63-evidence-extraction"],
+    "summary": "Define the internal evidence item structure with stable deterministic IDs, category, label, and source provenance (repository name, file path/source kind).",
+    "acceptance_criteria": [
+      "Every evidence item has a stable unique ID (e.g. `ev_...`) and provenance reference.",
+      "Evidence model aligns with `packages/contracts` result evidence references."
+    ],
+    "test_expectations": [
+      "Unit tests verify deterministic ID generation and provenance structure."
+    ]
+  },
+  {
+    "id": "T28",
+    "title": "Extract language, framework and dependency evidence",
+    "phase": "Phase 3: Evidence extraction and quality policy",
+    "labels": ["phase-3", "backend"],
+    "priority": "P0",
+    "estimate": "M",
+    "depends_on": ["T27"],
+    "docs": ["PROJECT-VISION.md#63-evidence-extraction", "TECHNICAL-AGREEMENT.md#81-deterministic-evidence-first"],
+    "summary": "Extract deterministic evidence for languages, frameworks, and key dependencies from manifests (`package.json`, `pyproject.toml`, `Cargo.toml`, `go.mod`, etc.) and config files—never inferring frameworks from language alone.",
+    "acceptance_criteria": [
+      "Framework claims require direct manifest/config/import evidence.",
+      "Each extracted item links back to the exact repository and manifest/source file."
+    ],
+    "test_expectations": [
+      "Fixture tests across Node/TS, Python, Go, and Rust manifests verify accurate extraction."
+    ]
+  },
+  {
+    "id": "T29",
+    "title": "Extract project-type and implementation-pattern evidence",
+    "phase": "Phase 3: Evidence extraction and quality policy",
+    "labels": ["phase-3", "backend"],
+    "priority": "P0",
+    "estimate": "M",
+    "depends_on": ["T27"],
+    "docs": ["PROJECT-VISION.md#63-evidence-extraction", "TECHNICAL-AGREEMENT.md#81-deterministic-evidence-first"],
+    "summary": "Extract deterministic signals for project types (CLI, web app, API service, library, tooling, data/ML) and implementation patterns (testing, CI workflows, containerization, docs).",
+    "acceptance_criteria": [
+      "Extracts signals from directory structure, CI files, Dockerfiles, test configs, and README cues.",
+      "Every signal carries repository and source provenance."
+    ],
+    "test_expectations": [
+      "Unit tests verify extraction on representative repository structure fixtures."
+    ]
+  },
+  {
+    "id": "T30",
+    "title": "Implement evidence consolidation and duplicate reduction",
+    "phase": "Phase 3: Evidence extraction and quality policy",
+    "labels": ["phase-3", "backend"],
+    "priority": "P0",
+    "estimate": "S",
+    "depends_on": ["T28", "T29"],
+    "docs": ["TECHNICAL-AGREEMENT.md#81-deterministic-evidence-first"],
+    "summary": "Deduplicate and consolidate overlapping evidence items across repositories while preserving multi-repo provenance counts and bounded prompt payload size.",
+    "acceptance_criteria": [
+      "Duplicate evidence across repos is merged with aggregated repository references.",
+      "Output is deterministic and bounded for Gemini prompt consumption."
+    ],
+    "test_expectations": [
+      "Unit tests verify deduplication, provenance preservation, and deterministic ordering."
+    ]
+  },
+  {
+    "id": "T31",
+    "title": "Define and implement insufficient-evidence threshold",
+    "phase": "Phase 3: Evidence extraction and quality policy",
+    "labels": ["phase-3", "backend"],
+    "priority": "P0",
+    "estimate": "S",
+    "depends_on": ["T30"],
+    "docs": ["TECHNICAL-AGREEMENT.md#9-insufficient-data-behavior", "PROJECT-VISION.md#54-insufficient-evidence"],
+    "summary": "Define and implement measurable thresholds (minimum eligible repos, minimum evidence items/signals) to detect when a profile has insufficient public evidence.",
+    "acceptance_criteria": [
+      "Threshold rules are explicitly documented and configurable/testable.",
+      "Returns structured insufficient-data assessment with human-readable reasons (e.g., 0 public non-fork repos, minimal code/manifests)."
+    ],
+    "test_expectations": [
+      "Unit tests verify threshold boundary cases (empty profile, forks-only profile, sparse profile, sufficient profile)."
+    ]
+  },
+  {
+    "id": "T32",
+    "title": "Build repository selection/evidence fixture tests",
+    "phase": "Phase 3: Evidence extraction and quality policy",
+    "labels": ["phase-3", "testing", "backend"],
+    "priority": "P1",
+    "estimate": "M",
+    "depends_on": ["T24", "T30", "T31"],
+    "docs": ["TECHNICAL-AGREEMENT.md#13-testing-agreement"],
+    "summary": "Create comprehensive deterministic fixture tests covering selection + inspection + evidence extraction + insufficient-data evaluation end-to-end without live GitHub calls.",
+    "acceptance_criteria": [
+      "Fixtures cover polyglot developer, frontend specialist, backend/CLI developer, and sparse/forks-only profiles.",
+      "All assertions pass deterministically in CI."
+    ],
+    "test_expectations": [
+      "Fixture suite runs under `pnpm test` with 0 network calls."
+    ]
+  },
+  {
+    "id": "T33",
+    "title": "Implement configurable Gemini provider adapter",
+    "phase": "Phase 4: Gemini and identity validation",
+    "labels": ["phase-4", "backend", "security"],
+    "priority": "P0",
+    "estimate": "M",
+    "depends_on": ["T10"],
+    "docs": ["TECHNICAL-AGREEMENT.md#82-gemini-adapter", "TECHNICAL-AGREEMENT.md#15-environment-variables"],
+    "summary": "Implement backend Gemini adapter using `GEMINI_API_KEY` and configurable `GEMINI_MODEL` with explicit timeout, zero automatic retries, and clean provider interface for mocking.",
+    "acceptance_criteria": [
+      "Model name is read from `GEMINI_MODEL` env var.",
+      "No automatic retry loop on failure (user-triggered retry only).",
+      "`GEMINI_API_KEY` never leaves the backend or appears in logs."
+    ],
+    "test_expectations": [
+      "Unit tests verify adapter configuration, timeout handling, and single-attempt behavior."
+    ]
+  },
+  {
+    "id": "T34",
+    "title": "Design structured prompt and constrained JSON output",
+    "phase": "Phase 4: Gemini and identity validation",
+    "labels": ["phase-4", "backend"],
+    "priority": "P0",
+    "estimate": "M",
+    "depends_on": ["T27", "T33"],
+    "docs": ["PROJECT-VISION.md#7-identity-generation-requirements", "TECHNICAL-AGREEMENT.md#82-gemini-adapter"],
+    "summary": "Design the system/user prompt and JSON schema passed to Gemini so it receives only structured evidence (never raw repos), dynamically generates 3 distinct identities, and cites exact evidence IDs.",
+    "acceptance_criteria": [
+      "Prompt instructs Gemini to generate 1 Best Match + 2 Close Matches with dynamic, non-canned titles.",
+      "Prompt forbids inventing evidence IDs or making unsupported claims.",
+      "Uses structured JSON output mode."
+    ],
+    "test_expectations": [
+      "Unit tests verify prompt payload size bounds and absence of raw repo dumps."
+    ]
+  },
+  {
+    "id": "T35",
+    "title": "Implement strict three-suggestion schema validation",
+    "phase": "Phase 4: Gemini and identity validation",
+    "labels": ["phase-4", "backend", "contracts"],
+    "priority": "P0",
+    "estimate": "S",
+    "depends_on": ["T12", "T34"],
+    "docs": ["TECHNICAL-AGREEMENT.md#83-output-validation", "API-CONTRACT.md#33-analysiscompleted"],
+    "summary": "Validate raw Gemini JSON output against the strict 3-suggestion schema (exactly 1 Best Match, 2 Close Matches, distinct titles, required fields).",
+    "acceptance_criteria": [
+      "Rejects responses with != 3 suggestions, wrong roles, duplicate titles, or missing required fields.",
+      "Produces clear internal validation error on failure."
+    ],
+    "test_expectations": [
+      "Unit tests cover valid output and each invalid structural case."
+    ]
+  },
+  {
+    "id": "T36",
+    "title": "Validate evidence references and reject unsupported references/claims",
+    "phase": "Phase 4: Gemini and identity validation",
+    "labels": ["phase-4", "backend"],
+    "priority": "P0",
+    "estimate": "M",
+    "depends_on": ["T30", "T35"],
+    "docs": ["TECHNICAL-AGREEMENT.md#83-output-validation", "PROJECT-VISION.md#74-validation-and-user-retry"],
+    "summary": "Cross-check every evidence ID referenced in Gemini's suggestions against the actual evidence set produced in Phase 3, rejecting hallucinated or empty evidence links.",
+    "acceptance_criteria": [
+      "Every suggestion must cite at least one valid evidence ID from the current analysis.",
+      "Any unknown/hallucinated evidence ID causes validation failure."
+    ],
+    "test_expectations": [
+      "Unit tests verify acceptance of valid IDs and rejection of unknown/empty evidence references."
+    ]
+  },
+  {
+    "id": "T37",
+    "title": "Implement AI failure normalization and user-triggered retry semantics",
+    "phase": "Phase 4: Gemini and identity validation",
+    "labels": ["phase-4", "backend"],
+    "priority": "P0",
+    "estimate": "S",
+    "depends_on": ["T35", "T36"],
+    "docs": ["TECHNICAL-AGREEMENT.md#6-one-request-streaming-analysis", "API-CONTRACT.md#35-analysisfailed"],
+    "summary": "Normalize Gemini API errors, timeouts, and validation rejections into stable `analysis.failed` error codes with `retryable: true` and no silent backend retries.",
+    "acceptance_criteria": [
+      "AI timeouts, upstream errors, and invalid-output errors map to stable contract error codes.",
+      "Server never retries Gemini automatically."
+    ],
+    "test_expectations": [
+      "Unit tests verify error mapping and confirm Gemini adapter is called at most once per request."
+    ]
+  },
+  {
+    "id": "T38",
+    "title": "Add mocked Gemini fixtures and invalid-output tests",
+    "phase": "Phase 4: Gemini and identity validation",
+    "labels": ["phase-4", "testing", "backend"],
+    "priority": "P1",
+    "estimate": "M",
+    "depends_on": ["T33", "T34", "T35", "T36", "T37"],
+    "docs": ["TECHNICAL-AGREEMENT.md#13-testing-agreement"],
+    "summary": "Build mocked Gemini fixture suite testing valid responses, malformed JSON, wrong suggestion counts, duplicate titles, and hallucinated evidence IDs.",
+    "acceptance_criteria": [
+      "Tests run deterministically without live Gemini API calls.",
+      "Covers all failure modes in `T35`–`T37`."
+    ],
+    "test_expectations": [
+      "All mocked Gemini tests pass in CI."
+    ]
+  },
+  {
+    "id": "T39",
+    "title": "Implement analysis orchestration service",
+    "phase": "Phase 5: Streaming orchestration and frontend analysis experience",
+    "labels": ["phase-5", "backend"],
+    "priority": "P0",
+    "estimate": "L",
+    "depends_on": ["T26", "T31", "T32", "T37", "T38"],
+    "docs": ["TECHNICAL-AGREEMENT.md#43-data-flow", "TECHNICAL-AGREEMENT.md#6-one-request-streaming-analysis"],
+    "summary": "Orchestrate the full single-request pipeline: validate input -> fetch profile/repos -> rank/select -> bounded inspect -> extract evidence -> check threshold -> call Gemini -> validate -> sign result, emitting real progress callbacks and supporting AbortSignal.",
+    "acceptance_criteria": [
+      "Emits real stage progress events at each pipeline step.",
+      "Short-circuits with insufficient-data state when below threshold (unless user confirmed continuation per `T03`).",
+      "Supports `AbortSignal` to stop work on client disconnect.",
+      "Attaches backend-signed integrity/share payload metadata to completed result."
+    ],
+    "test_expectations": [
+      "Integration tests with mocked GitHub + Gemini verify happy path, insufficient-data path, failure path, and abort."
+    ]
+  },
+  {
+    "id": "T40",
+    "title": "Implement POST /api/v1/analyses SSE response",
+    "phase": "Phase 5: Streaming orchestration and frontend analysis experience",
+    "labels": ["phase-5", "backend"],
+    "priority": "P0",
+    "estimate": "M",
+    "depends_on": ["T39", "T12"],
+    "docs": ["API-CONTRACT.md#3-streaming-response", "API-CONTRACT.md#10-backend-expectations"],
+    "summary": "Implement `POST /api/v1/analyses` route streaming `text/event-stream` events (`analysis.started`, `analysis.progress`, and terminal `analysis.completed` / `analysis.insufficient_data` / `analysis.failed`).",
+    "acceptance_criteria": [
+      "Sets `Content-Type: text/event-stream`, `Cache-Control: no-cache`, `Connection: keep-alive`, and anti-buffering headers.",
+      "Validates request body with Zod before starting stream (returns 400 JSON on invalid input).",
+      "Always emits exactly one terminal event before closing stream."
+    ],
+    "test_expectations": [
+      "API integration tests verify headers, SSE event framing, 400 validation, and terminal events."
+    ]
+  },
+  {
+    "id": "T41",
+    "title": "Implement incremental SSE parser for POST fetch stream",
+    "phase": "Phase 5: Streaming orchestration and frontend analysis experience",
+    "labels": ["phase-5", "frontend"],
+    "priority": "P0",
+    "estimate": "M",
+    "depends_on": ["T40"],
+    "docs": ["API-CONTRACT.md#3-streaming-response", "API-CONTRACT.md#9-frontend-expectations"],
+    "summary": "Build a frontend `fetch` + `ReadableStream` incremental SSE parser that handles chunk boundaries, multiple events per chunk, `AbortController`, and validates each parsed event with `packages/contracts`.",
+    "acceptance_criteria": [
+      "Handles events split across TCP/stream chunks and multiple events in one chunk.",
+      "Does not treat HTTP 200 alone as success; requires a valid terminal event.",
+      "Surfaces stream interruption if stream ends without a terminal event."
+    ],
+    "test_expectations": [
+      "Unit tests feed split chunks, multi-event chunks, malformed events, and premature EOF."
+    ]
+  },
+  {
+    "id": "T42",
+    "title": "Build analysis progress UI and real stage mapping",
+    "phase": "Phase 5: Streaming orchestration and frontend analysis experience",
+    "labels": ["phase-5", "frontend"],
+    "priority": "P0",
+    "estimate": "M",
+    "depends_on": ["T41", "T18"],
+    "docs": ["PROJECT-VISION.md#53-show-progress", "API-CONTRACT.md#32-analysisprogress"],
+    "summary": "Create the live analysis progress component displaying real backend stage updates, repo/inspection counts when available, and a cancel action.",
+    "acceptance_criteria": [
+      "Maps real `analysis.progress` stages to clear, honest UI steps (no fake timers).",
+      "Provides accessible live status updates (`aria-live`).",
+      "Works cleanly in Light and Dark modes."
+    ],
+    "test_expectations": [
+      "Component tests verify stage transitions and cancel button callback."
+    ]
+  },
+  {
+    "id": "T43",
+    "title": "Connect input form to analysis stream and terminal states",
+    "phase": "Phase 5: Streaming orchestration and frontend analysis experience",
+    "labels": ["phase-5", "frontend"],
+    "priority": "P0",
+    "estimate": "M",
+    "depends_on": ["T20", "T41", "T42"],
+    "docs": ["PROJECT-VISION.md#52-submit-one-analysis-request", "API-CONTRACT.md#9-frontend-expectations"],
+    "summary": "Wire the GitHub input form (`T20`) to `POST /api/v1/analyses` via the SSE parser (`T41`) and manage UI state machine (idle -> streaming -> completed / insufficient_data / failed).",
+    "acceptance_criteria": [
+      "One submit triggers exactly one `POST /api/v1/analyses` request.",
+      "UI transitions cleanly based on terminal SSE events."
+    ],
+    "test_expectations": [
+      "Integration tests with mocked fetch stream verify full state transitions."
+    ]
+  },
+  {
+    "id": "T44",
+    "title": "Implement insufficient-data user decision flow",
+    "phase": "Phase 5: Streaming orchestration and frontend analysis experience",
+    "labels": ["phase-5", "frontend", "backend"],
+    "priority": "P0",
+    "estimate": "M",
+    "depends_on": ["T31", "T40"],
+    "docs": ["API-CONTRACT.md#34-analysisinsufficientdata", "API-CONTRACT.md#5-insufficient-data-decision-required-protocol-choice"],
+    "summary": "Implement the agreed Section 5 insufficient-data protocol end-to-end: show honest insufficient-evidence explanation and allow the user to either enter another profile or explicitly proceed/confirm.",
+    "acceptance_criteria": [
+      "Matches the exact protocol chosen in `T03`.",
+      "Clearly explains why evidence was insufficient without fabricating confident identities."
+    ],
+    "test_expectations": [
+      "Frontend and backend tests verify both declining and continuing after insufficient-data."
+    ]
+  },
+  {
+    "id": "T45",
+    "title": "Implement terminal error display and Try Again action",
+    "phase": "Phase 5: Streaming orchestration and frontend analysis experience",
+    "labels": ["phase-5", "frontend"],
+    "priority": "P0",
+    "estimate": "S",
+    "depends_on": ["T37", "T43"],
+    "docs": ["PROJECT-VISION.md#74-validation-and-user-retry", "TECHNICAL-AGREEMENT.md#6-one-request-streaming-analysis"],
+    "summary": "Display clear, user-friendly error messages for `analysis.failed` (and HTTP errors) with a user-triggered 'Try Again' action that sends a fresh analysis request when retryable.",
+    "acceptance_criteria": [
+      "Shows actionable message for user-not-found, rate-limit, AI failure, and stream error.",
+      "'Try Again' initiates a new request only when clicked by the user."
+    ],
+    "test_expectations": [
+      "Component tests verify error rendering and Try Again triggering a new request."
+    ]
+  },
+  {
+    "id": "T46",
+    "title": "Add cancellation, disconnect and stream interruption handling",
+    "phase": "Phase 5: Streaming orchestration and frontend analysis experience",
+    "labels": ["phase-5", "frontend", "backend"],
+    "priority": "P1",
+    "estimate": "M",
+    "depends_on": ["T40", "T41", "T42", "T43", "T44", "T45"],
+    "docs": ["TECHNICAL-AGREEMENT.md#6-one-request-streaming-analysis"],
+    "summary": "Ensure user cancellation, route navigation, or network drops abort the fetch stream on the frontend and clean up in-flight GitHub/Gemini work on the backend.",
+    "acceptance_criteria": [
+      "Canceling in UI aborts `AbortController` and resets state cleanly.",
+      "Backend listens to `req.on('close')` and aborts downstream work without unhandled promise rejections."
+    ],
+    "test_expectations": [
+      "Tests verify frontend abort cleanup and backend close-event abort propagation."
+    ]
+  },
+  {
+    "id": "T47",
+    "title": "Build Best Match result presentation",
+    "phase": "Phase 6: Results and methodology experience",
+    "labels": ["phase-6", "frontend"],
+    "priority": "P0",
+    "estimate": "M",
+    "depends_on": ["T12", "T43"],
+    "docs": ["PROJECT-VISION.md#55-reveal-the-result", "PROJECT-VISION.md#73-required-fields-per-suggestion"],
+    "summary": "Create the primary Best Match result card highlighting the top dynamic identity title, summary, rationale, and key supporting signals without overstating certainty.",
+    "acceptance_criteria": [
+      "Displays Best Match title, summary, rationale, and linked evidence count.",
+      "Visually distinct from Close Matches while maintaining honest tone."
+    ],
+    "test_expectations": [
+      "Component test verifies Best Match renders all required fields."
+    ]
+  },
+  {
+    "id": "T48",
+    "title": "Build Close Match cards and responsive result layout",
+    "phase": "Phase 6: Results and methodology experience",
+    "labels": ["phase-6", "frontend"],
+    "priority": "P0",
+    "estimate": "M",
+    "depends_on": ["T47"],
+    "docs": ["PROJECT-VISION.md#72-exactly-three-suggestions", "PROJECT-VISION.md#8-visual-and-interaction-direction"],
+    "summary": "Render the two Close Match identity cards alongside the Best Match in a responsive layout.",
+    "acceptance_criteria": [
+      "Exactly 3 suggestions rendered in order (1 Best Match + 2 Close Matches).",
+      "Layout adapts cleanly from mobile to desktop."
+    ],
+    "test_expectations": [
+      "Component test verifies 3-card ordering and content."
+    ]
+  },
+  {
+    "id": "T49",
+    "title": "Build expandable evidence view",
+    "phase": "Phase 6: Results and methodology experience",
+    "labels": ["phase-6", "frontend"],
+    "priority": "P0",
+    "estimate": "M",
+    "depends_on": ["T47"],
+    "docs": ["PROJECT-VISION.md#55-reveal-the-result", "PROJECT-VISION.md#63-evidence-extraction"],
+    "summary": "Build an expandable/collapsible evidence section on each identity card showing the exact evidence items, repository names, and source kinds supporting that identity.",
+    "acceptance_criteria": [
+      "Users can expand/collapse supporting evidence per suggestion.",
+      "Each evidence item displays its label and source provenance (repo + file/kind)."
+    ],
+    "test_expectations": [
+      "Component test verifies expand/collapse interaction and provenance rendering."
+    ]
+  },
+  {
+    "id": "T50",
+    "title": "Build analysis summary and repository statistics",
+    "phase": "Phase 6: Results and methodology experience",
+    "labels": ["phase-6", "frontend"],
+    "priority": "P1",
+    "estimate": "S",
+    "depends_on": ["T30", "T47"],
+    "docs": ["PROJECT-VISION.md#55-reveal-the-result", "API-CONTRACT.md#33-analysiscompleted"],
+    "summary": "Display analyzed profile header and consistent repository statistics (total public repos, eligible non-fork repos, inspected repos up to 30, archived count).",
+    "acceptance_criteria": [
+      "Counts match backend summary payload exactly.",
+      "Includes link to the analyzed GitHub profile."
+    ],
+    "test_expectations": [
+      "Component test verifies statistics rendering and profile link."
+    ]
+  },
+  {
+    "id": "T51",
+    "title": "Build expandable methodology and limitations section",
+    "phase": "Phase 6: Results and methodology experience",
+    "labels": ["phase-6", "frontend"],
+    "priority": "P1",
+    "estimate": "S",
+    "depends_on": ["T01", "T31", "T18"],
+    "docs": ["PROJECT-VISION.md#11-non-goals-and-honest-limitations"],
+    "summary": "Add an accessible expandable 'How this works & limitations' section explaining public-only scope, fork exclusion, 30-repo cap, deterministic evidence, and AI limitations.",
+    "acceptance_criteria": [
+      "Discoverable on the analysis/results view without cluttering the primary result.",
+      "Accurately reflects V1 scope and limitations."
+    ],
+    "test_expectations": [
+      "Component test verifies toggle behavior."
+    ]
+  },
+  {
+    "id": "T52",
+    "title": "Add regeneration flow and generated-at timestamp",
+    "phase": "Phase 6: Results and methodology experience",
+    "labels": ["phase-6", "frontend"],
+    "priority": "P0",
+    "estimate": "S",
+    "depends_on": ["T43", "T47"],
+    "docs": ["PROJECT-VISION.md#56-regenerate"],
+    "summary": "Display the `generatedAt` timestamp on results and provide a 'Regenerate' action that triggers a fresh analysis request.",
+    "acceptance_criteria": [
+      "Timestamp is formatted clearly in local/readable format.",
+      "Clicking Regenerate initiates a new `POST /api/v1/analyses` request for the current profile."
+    ],
+    "test_expectations": [
+      "Component test verifies timestamp display and regenerate triggering a fresh request."
+    ]
+  },
+  {
+    "id": "T53",
+    "title": "Accessibility and Light/Dark Mode review for all states",
+    "phase": "Phase 6: Results and methodology experience",
+    "labels": ["phase-6", "frontend", "testing"],
+    "priority": "P1",
+    "estimate": "M",
+    "depends_on": ["T47", "T48", "T49", "T50", "T51", "T52"],
+    "docs": ["PROJECT-VISION.md#8-visual-and-interaction-direction", "TECHNICAL-AGREEMENT.md#11-light-mode-and-dark-mode"],
+    "summary": "Audit and fix keyboard navigation, ARIA attributes, color contrast, and responsive behavior across all UI states (idle, loading, insufficient-data, error, results) in both Light and Dark modes.",
+    "acceptance_criteria": [
+      "All interactive controls are keyboard accessible with visible focus indicators.",
+      "No contrast or layout regressions in Light or Dark mode across mobile and desktop."
+    ],
+    "test_expectations": [
+      "Automated accessibility checks (e.g., vitest-axe or equivalent) and manual keyboard checklist pass."
+    ]
+  },
+  {
+    "id": "T54",
+    "title": "Define compact share-safe result projection and size budget",
+    "phase": "Phase 7: Public seven-day sharing",
+    "labels": ["phase-7", "contracts", "backend", "security"],
+    "priority": "P0",
+    "estimate": "S",
+    "depends_on": ["T12", "T47"],
+    "docs": ["TECHNICAL-AGREEMENT.md#102-stateless-signed-token", "API-CONTRACT.md#6-share-api"],
+    "summary": "Define the minimal share-safe projection of an analysis result and enforce a strict byte-size budget so signed share tokens remain URL-safe without a database.",
+    "acceptance_criteria": [
+      "Projection includes only approved public fields (profile handle, generatedAt, 3 suggestions, compact summary).",
+      "Enforces maximum payload byte budget and rejects oversized payloads cleanly."
+    ],
+    "test_expectations": [
+      "Unit tests verify projection stripping and size-budget enforcement."
+    ]
+  },
+  {
+    "id": "T55",
+    "title": "Implement signed stateless token creation and verification",
+    "phase": "Phase 7: Public seven-day sharing",
+    "labels": ["phase-7", "backend", "security"],
+    "priority": "P0",
+    "estimate": "M",
+    "depends_on": ["T13", "T54"],
+    "docs": ["TECHNICAL-AGREEMENT.md#102-stateless-signed-token", "API-CONTRACT.md#63-token-requirements"],
+    "summary": "Implement HMAC-SHA256 (or equivalent) versioned, compressed, URL-safe token signing and verification using `SHARE_TOKEN_SECRET` with a strict 7-day expiry.",
+    "acceptance_criteria": [
+      "Token includes version, `iat`, and `exp` (`iat + 7 days`).",
+      "Constant-time signature verification.",
+      "Rejects tampered, malformed, unsupported-version, and expired tokens."
+    ],
+    "test_expectations": [
+      "Unit tests cover sign/verify roundtrip, tampering, expiry, and version mismatch."
+    ]
+  },
+  {
+    "id": "T56",
+    "title": "Implement POST /api/v1/shares",
+    "phase": "Phase 7: Public seven-day sharing",
+    "labels": ["phase-7", "backend", "security"],
+    "priority": "P0",
+    "estimate": "M",
+    "depends_on": ["T55"],
+    "docs": ["API-CONTRACT.md#61-create-share"],
+    "summary": "Implement `POST /api/v1/shares` endpoint that verifies the backend-issued analysis signature (preventing arbitrary forged payloads), creates a 7-day signed share token, and returns the share URL and `expiresAt`.",
+    "acceptance_criteria": [
+      "Verifies analysis result signature before issuing share token.",
+      "Rejects oversized payloads with clear error code.",
+      "Returns `token`, `shareUrl`, and `expiresAt`."
+    ],
+    "test_expectations": [
+      "API tests verify valid share creation, forged-result rejection, and oversized payload rejection."
+    ]
+  },
+  {
+    "id": "T57",
+    "title": "Implement GET /api/v1/shares/:token",
+    "phase": "Phase 7: Public seven-day sharing",
+    "labels": ["phase-7", "backend"],
+    "priority": "P0",
+    "estimate": "S",
+    "depends_on": ["T55"],
+    "docs": ["API-CONTRACT.md#62-resolve-share"],
+    "summary": "Implement `GET /api/v1/shares/:token` to verify the signed token, enforce 7-day server-side expiry, and return the shared result payload.",
+    "acceptance_criteria": [
+      "Returns 200 with shared result and `expiresAt` for valid tokens.",
+      "Returns distinct normalized errors for expired vs invalid/tampered tokens."
+    ],
+    "test_expectations": [
+      "API tests verify valid resolution, expired token error, and tampered token error."
+    ]
+  },
+  {
+    "id": "T58",
+    "title": "Build public share page and expired/invalid states",
+    "phase": "Phase 7: Public seven-day sharing",
+    "labels": ["phase-7", "frontend"],
+    "priority": "P0",
+    "estimate": "M",
+    "depends_on": ["T57"],
+    "docs": ["PROJECT-VISION.md#57-share", "API-CONTRACT.md#62-resolve-share"],
+    "summary": "Build `/share/:token` page that fetches `GET /api/v1/shares/:token`, renders the read-only shared result with expiry notice, and handles expired/invalid links gracefully with a CTA to run a new analysis.",
+    "acceptance_criteria": [
+      "Displays shared identities, summary, and expiry date.",
+      "Shows dedicated, helpful states for expired and invalid links.",
+      "Supports Light and Dark modes."
+    ],
+    "test_expectations": [
+      "Component tests verify loading, valid share render, expired state, and invalid state."
+    ]
+  },
+  {
+    "id": "T59",
+    "title": "Add public-sharing warning, copy-link action and expiry display",
+    "phase": "Phase 7: Public seven-day sharing",
+    "labels": ["phase-7", "frontend"],
+    "priority": "P0",
+    "estimate": "S",
+    "depends_on": ["T56", "T58"],
+    "docs": ["PROJECT-VISION.md#57-share", "TECHNICAL-AGREEMENT.md#104-public-means-public"],
+    "summary": "Add Share action on the results page that clearly warns the user that the link is public to anyone for 7 days and non-revocable, calls `POST /api/v1/shares`, and provides a copy-link button.",
+    "acceptance_criteria": [
+      "Displays clear public-link and 7-day expiry notice before/on sharing.",
+      "Copy-link button copies URL and shows confirmation feedback.",
+      "Regenerating creates a new result/share link without invalidating previous valid links."
+    ],
+    "test_expectations": [
+      "Component tests verify share creation flow, warning text, and clipboard copy feedback."
+    ]
+  },
+  {
+    "id": "T60",
+    "title": "Test tampering, expiry, size limits and token versioning",
+    "phase": "Phase 7: Public seven-day sharing",
+    "labels": ["phase-7", "testing", "security"],
+    "priority": "P1",
+    "estimate": "S",
+    "depends_on": ["T55", "T56", "T57", "T58", "T59"],
+    "docs": ["TECHNICAL-AGREEMENT.md#10-share-links-without-a-database", "TECHNICAL-AGREEMENT.md#13-testing-agreement"],
+    "summary": "Add dedicated security and edge-case test suite for stateless share tokens (bit-flip tampering, clock-skew/expiry boundary, oversized payload, wrong secret, and token version bumps).",
+    "acceptance_criteria": [
+      "All tampering, expiry, size-limit, and versioning scenarios are covered by automated tests.",
+      "No database dependency exists."
+    ],
+    "test_expectations": [
+      "All share security tests pass in CI."
+    ]
+  },
+  {
+    "id": "T61",
+    "title": "Add frontend form, stream and result tests",
+    "phase": "Phase 8: Hardening, deployment and release",
+    "labels": ["phase-8", "testing", "frontend"],
+    "priority": "P0",
+    "estimate": "M",
+    "depends_on": ["T43", "T44", "T45", "T46", "T47", "T48", "T49", "T50", "T51", "T52", "T53"],
+    "docs": ["TECHNICAL-AGREEMENT.md#13-testing-agreement"],
+    "summary": "Ensure comprehensive frontend test coverage across form validation, SSE streaming, insufficient-data flow, error/retry, results/evidence, regenerate, and sharing.",
+    "acceptance_criteria": [
+      "All critical frontend flows have automated tests.",
+      "Tests run deterministically without live backend/network calls."
+    ],
+    "test_expectations": [
+      "`pnpm --filter web test` passes with 0 skipped assertions."
+    ]
+  },
+  {
+    "id": "T62",
+    "title": "Add backend integration and failure-path tests",
+    "phase": "Phase 8: Hardening, deployment and release",
+    "labels": ["phase-8", "testing", "backend"],
+    "priority": "P0",
+    "estimate": "M",
+    "depends_on": ["T39", "T40", "T44", "T46", "T56", "T57", "T60"],
+    "docs": ["TECHNICAL-AGREEMENT.md#13-testing-agreement", "API-CONTRACT.md#11-contract-acceptance-tests"],
+    "summary": "Ensure full backend integration test coverage for all API endpoints, SSE contract compliance, GitHub/Gemini failure paths, and share verification.",
+    "acceptance_criteria": [
+      "All endpoints and error codes in `API-CONTRACT.md` are tested.",
+      "No live GitHub or Gemini API calls required."
+    ],
+    "test_expectations": [
+      "`pnpm --filter api test` passes with 0 skipped assertions."
+    ]
+  },
+  {
+    "id": "T63",
+    "title": "Add end-to-end critical-flow smoke test",
+    "phase": "Phase 8: Hardening, deployment and release",
+    "labels": ["phase-8", "testing"],
+    "priority": "P1",
+    "estimate": "M",
+    "depends_on": ["T61", "T62"],
+    "docs": ["TECHNICAL-AGREEMENT.md#13-testing-agreement"],
+    "summary": "Add an automated end-to-end smoke test running the built web + api apps together (with mocked external GitHub/Gemini providers) through submit -> stream -> results -> share -> open share link.",
+    "acceptance_criteria": [
+      "E2E smoke test exercises real HTTP/SSE between `apps/web` and `apps/api`.",
+      "Verifies critical user journey end-to-end."
+    ],
+    "test_expectations": [
+      "E2E smoke test passes locally and in CI."
+    ]
+  },
+  {
+    "id": "T64",
+    "title": "Configure Vercel frontend deployment",
+    "phase": "Phase 8: Hardening, deployment and release",
+    "labels": ["phase-8", "infra", "frontend"],
+    "priority": "P0",
+    "estimate": "S",
+    "depends_on": ["T09", "T63"],
+    "docs": ["TECHNICAL-AGREEMENT.md#2-agreed-stack", "TECHNICAL-AGREEMENT.md#14-quality-gates-and-cicd"],
+    "summary": "Configure Vercel deployment for `apps/web` with SPA rewrite rules (`/share/:token`), `VITE_API_BASE_URL` pointing to Render API, and zero backend secrets.",
+    "acceptance_criteria": [
+      "Vercel builds `apps/web` from monorepo cleanly.",
+      "SPA routing works on direct navigation to `/share/:token`.",
+      "No secret environment variables exist in Vercel."
+    ],
+    "test_expectations": [
+      "Verify live Vercel URL loads app and routes cleanly."
+    ]
+  },
+  {
+    "id": "T65",
+    "title": "Configure Render API deployment and secrets",
+    "phase": "Phase 8: Hardening, deployment and release",
+    "labels": ["phase-8", "infra", "backend", "security"],
+    "priority": "P0",
+    "estimate": "S",
+    "depends_on": ["T09", "T63"],
+    "docs": ["TECHNICAL-AGREEMENT.md#2-agreed-stack", "TECHNICAL-AGREEMENT.md#15-environment-variables"],
+    "summary": "Configure Render deployment for `apps/api` with all required secrets (`GITHUB_TOKEN`, `GEMINI_API_KEY`, `GEMINI_MODEL`, `SHARE_TOKEN_SECRET`, `WEB_ORIGIN`) and health check.",
+    "acceptance_criteria": [
+      "Render builds and starts `apps/api` cleanly.",
+      "`GET /api/v1/health` returns 200 in production.",
+      "`WEB_ORIGIN` matches the deployed Vercel origin."
+    ],
+    "test_expectations": [
+      "Verify `/api/v1/health` responds 200 on Render URL."
+    ]
+  },
+  {
+    "id": "T66",
+    "title": "Verify production CORS, streaming, timeout and buffering behavior",
+    "phase": "Phase 8: Hardening, deployment and release",
+    "labels": ["phase-8", "infra", "testing"],
+    "priority": "P0",
+    "estimate": "S",
+    "depends_on": ["T64", "T65"],
+    "docs": ["README.md#important-decisions-to-resolve-before-implementation", "TECHNICAL-AGREEMENT.md#appendix-a----important-implementation-caveats"],
+    "summary": "Verify live Vercel -> Render SSE streaming delivers incremental progress events without proxy buffering, premature timeouts, or CORS failures.",
+    "acceptance_criteria": [
+      "Progress events arrive incrementally in the browser on production.",
+      "CORS allows Vercel origin and blocks unauthorized origins.",
+      "Share creation and resolution work end-to-end in production."
+    ],
+    "test_expectations": [
+      "Manual/automated smoke run against production URLs confirms incremental SSE delivery."
+    ]
+  },
+  {
+    "id": "T67",
+    "title": "Add monitoring-safe logs and production error diagnostics",
+    "phase": "Phase 8: Hardening, deployment and release",
+    "labels": ["phase-8", "backend", "security"],
+    "priority": "P1",
+    "estimate": "S",
+    "depends_on": ["T65"],
+    "docs": ["TECHNICAL-AGREEMENT.md#12-security-privacy-and-reliability"],
+    "summary": "Ensure structured production logging includes `requestId`, stage timings, and normalized error codes while strictly redacting tokens, API keys, and repository contents.",
+    "acceptance_criteria": [
+      "Logs contain `requestId`, status, duration, and error code.",
+      "No `GITHUB_TOKEN`, `GEMINI_API_KEY`, `SHARE_TOKEN_SECRET`, or raw repo content ever appears in logs."
+    ],
+    "test_expectations": [
+      "Unit test verifies log redaction of sensitive fields."
+    ]
+  },
+  {
+    "id": "T68",
+    "title": "Complete README, setup guide and release checklist",
+    "phase": "Phase 8: Hardening, deployment and release",
+    "labels": ["phase-8", "docs"],
+    "priority": "P1",
+    "estimate": "S",
+    "depends_on": ["T64", "T65", "T66", "T67"],
+    "docs": ["README.md", "TECHNICAL-AGREEMENT.md#18-definition-of-done"],
+    "summary": "Update `README.md` with complete architecture overview, local setup, env var documentation, deployment guide, and V1 release checklist.",
+    "acceptance_criteria": [
+      "A new developer can clone, configure `.env`, run tests, and deploy using `README.md` alone.",
+      "All V1 Definition of Done items are verified."
+    ],
+    "test_expectations": [
+      "Both partners verify setup instructions against a fresh environment."
+    ]
+  },
+  {
+    "id": "T69",
+    "title": "Final acceptance review and V1 release",
+    "phase": "Phase 8: Hardening, deployment and release",
+    "labels": ["phase-8", "docs", "priority:high"],
+    "priority": "P0",
+    "estimate": "S",
+    "depends_on": ["T68"],
+    "docs": ["PROJECT-VISION.md#10-success-criteria", "TECHNICAL-AGREEMENT.md#18-definition-of-done"],
+    "summary": "Both partners perform final end-to-end acceptance review against `PROJECT-VISION.md` success criteria and tag the V1 release.",
+    "acceptance_criteria": [
+      "All V1 success criteria in `PROJECT-VISION.md` Section 10 are met.",
+      "All P0/P1 issues (`T01`–`T68`) are closed and merged.",
+      "Both partners approve V1 release and create `v1.0.0` tag."
+    ],
+    "test_expectations": [
+      "Final production walkthrough signed off by both partners."
+    ]
+  }
+]
